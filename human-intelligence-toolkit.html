@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Human Intelligences</title>
+<style>
+/* ── DESIGN TOKENS ─────────────────────────────────────────────────── */
+:root {
+  --glass:rgba(255,255,255,0.62);
+  --glass-hover:rgba(255,255,255,0.78);
+  --glass-strong:rgba(255,255,255,0.82);
+  --glass-dark:rgba(0,0,0,0.06);
+  --glass-border:rgba(255,255,255,0.9);
+  --glass-border-subtle:rgba(255,255,255,0.55);
+  --tint:rgba(255,255,255,0.18);
+  --text-primary:#1C1C1E;
+  --text-secondary:#48484A;
+  --text-tertiary:#8E8E93;
+  --text-white:rgba(255,255,255,0.95);
+  --text-white-soft:rgba(255,255,255,0.65);
+  --accent:#0A84FF;
+  --accent-soft:rgba(10,132,255,0.15);
+  --gold:#C9993A;
+  --gold-soft:rgba(201,153,58,0.18);
+  --navy:#0D2B5E;
+  --radius-xl:24px;
+  --radius-lg:18px;
+  --radius-md:12px;
+  --radius-sm:8px;
+  --radius-pill:100px;
+  --blur:blur(40px) saturate(180%);
+  --blur-sm:blur(20px) saturate(160%);
+  --shadow:0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06);
+  --shadow-float:0 20px 60px rgba(0,0,0,0.18), 0 4px 16px rgba(0,0,0,0.08);
+}
+
+/* ── RESET & BASE ──────────────────────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',sans-serif;
+  min-height:100vh;
+  background:#E8E4DC;
+  overflow-x:hidden;
+  position:relative;
+}
+
+/* ── AMBIENT BACKGROUND ORBS ───────────────────────────────────────── */
+body::before,body::after{
+  content:'';position:fixed;border-radius:50%;pointer-events:none;z-index:0;
+}
+body::before{
+  width:700px;height:700px;top:-200px;right:-200px;
+  background:radial-gradient(circle,rgba(255,220,160,0.55) 0%,rgba(255,180,100,0.25) 50%,transparent 70%);
+  filter:blur(60px);
+}
+body::after{
+  width:600px;height:600px;bottom:-150px;left:-150px;
+  background:radial-gradient(circle,rgba(180,220,255,0.45) 0%,rgba(100,180,240,0.2) 50%,transparent 70%);
+  filter:blur(60px);
+}
+
+.orb-mid{
+  position:fixed;width:500px;height:500px;
+  top:40%;left:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(200,235,210,0.3) 0%,transparent 70%);
+  filter:blur(80px);pointer-events:none;z-index:0;border-radius:50%;
+}
+
+/* ── NAV BAR (floating pill) ───────────────────────────────────────── */
+.nav-bar{
+  position:sticky;top:16px;z-index:100;
+  display:flex;justify-content:center;
+  padding:0 1rem;margin-bottom:2rem;
+}
+.nav-pill{
+  display:flex;align-items:center;gap:2px;
+  background:var(--glass-strong);
+  backdrop-filter:var(--blur-sm);
+  -webkit-backdrop-filter:var(--blur-sm);
+  border:1px solid var(--glass-border);
+  border-radius:var(--radius-pill);
+  padding:6px;
+  box-shadow:var(--shadow-float);
+}
+.nav-brand{
+  font-size:13px;font-weight:600;color:var(--text-secondary);
+  padding:6px 14px;letter-spacing:-0.01em;white-space:nowrap;
+}
+.nav-tab{
+  padding:7px 18px;border-radius:var(--radius-pill);
+  font-size:13px;font-weight:500;color:var(--text-secondary);
+  cursor:pointer;border:none;background:transparent;
+  transition:all .2s ease;white-space:nowrap;
+}
+.nav-tab:hover{background:rgba(0,0,0,0.05);color:var(--text-primary)}
+.nav-tab.active{
+  background:var(--navy);color:#fff;
+  box-shadow:0 2px 8px rgba(13,43,94,0.3);
+}
+
+/* ── PAGE LAYOUT ───────────────────────────────────────────────────── */
+.page{display:none;max-width:860px;margin:0 auto;padding:0 1rem 4rem;position:relative;z-index:1}
+.page.active{display:block}
+
+/* ── GLASS CARD ────────────────────────────────────────────────────── */
+.glass-card{
+  background:var(--glass);
+  backdrop-filter:var(--blur);
+  -webkit-backdrop-filter:var(--blur);
+  border:1px solid var(--glass-border);
+  border-radius:var(--radius-xl);
+  box-shadow:var(--shadow);
+  padding:1.5rem;
+  transition:all .25s ease;
+}
+.glass-card:hover{
+  background:var(--glass-hover);
+  box-shadow:var(--shadow-float);
+  transform:translateY(-1px);
+}
+.glass-card-flat{
+  background:var(--glass);
+  backdrop-filter:var(--blur);
+  -webkit-backdrop-filter:var(--blur);
+  border:1px solid var(--glass-border);
+  border-radius:var(--radius-xl);
+  box-shadow:var(--shadow);
+  padding:1.5rem;
+}
+
+/* ── SECTION HEADER ────────────────────────────────────────────────── */
+.section-eyebrow{font-size:12px;font-weight:600;color:var(--text-tertiary);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.section-title{font-size:26px;font-weight:700;color:var(--text-primary);letter-spacing:-0.02em;line-height:1.15;margin-bottom:6px}
+.section-sub{font-size:15px;color:var(--text-secondary);line-height:1.55}
+.section-header{margin-bottom:1.5rem}
+
+/* ── METRICS ROW ───────────────────────────────────────────────────── */
+.metrics-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:1.5rem}
+.metric-pill{
+  background:var(--glass);
+  backdrop-filter:var(--blur-sm);
+  -webkit-backdrop-filter:var(--blur-sm);
+  border:1px solid var(--glass-border);
+  border-radius:var(--radius-lg);
+  padding:14px;text-align:center;
+  box-shadow:0 4px 16px rgba(0,0,0,0.08);
+}
+.metric-label{font-size:11px;color:var(--text-tertiary);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+.metric-val{font-size:24px;font-weight:700;color:var(--text-primary);letter-spacing:-0.02em}
+.metric-sub{font-size:11px;color:var(--text-tertiary);margin-top:2px}
+
+/* ── INTEL CHIP GRID ───────────────────────────────────────────────── */
+.intel-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1.5rem}
+.intel-chip{
+  display:flex;align-items:center;gap:6px;
+  padding:8px 14px;border-radius:var(--radius-pill);
+  background:var(--glass);
+  backdrop-filter:var(--blur-sm);
+  -webkit-backdrop-filter:var(--blur-sm);
+  border:1px solid var(--glass-border);
+  cursor:pointer;transition:all .18s ease;
+  font-size:13px;font-weight:500;color:var(--text-secondary);
+  box-shadow:0 2px 8px rgba(0,0,0,0.06);
+}
+.intel-chip:hover{background:var(--glass-hover);transform:translateY(-1px)}
+.intel-chip.selected{border-color:rgba(13,43,94,0.4);background:rgba(13,43,94,0.08);color:var(--navy)}
+.chip-icon{font-size:16px}
+
+/* ── SCORE SLIDERS ─────────────────────────────────────────────────── */
+.score-row{display:grid;grid-template-columns:130px 1fr 34px;gap:12px;align-items:center;margin-bottom:12px}
+.score-name{font-size:13px;font-weight:500;color:var(--text-primary);display:flex;align-items:center;gap:6px}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;
+  height:4px;background:rgba(0,0,0,0.12);border-radius:2px;outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:white;border:1.5px solid rgba(0,0,0,0.15);
+  box-shadow:0 2px 8px rgba(0,0,0,0.2);cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{border-radius:2px}
+.score-val{font-size:15px;font-weight:700;color:var(--text-primary);text-align:right}
+
+/* ── TOGGLE ────────────────────────────────────────────────────────── */
+.toggle-row{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 16px;
+  background:rgba(255,255,255,0.45);
+  border:1px solid rgba(255,255,255,0.7);
+  border-radius:var(--radius-lg);margin-bottom:10px;
+}
+.toggle-label{font-size:14px;color:var(--text-primary);flex:1}
+.toggle-track{
+  position:relative;width:44px;height:26px;
+  border-radius:13px;background:rgba(0,0,0,0.2);
+  cursor:pointer;transition:background .2s;flex-shrink:0;
+}
+.toggle-track.on{background:#34C759}
+.toggle-thumb{
+  position:absolute;top:3px;left:3px;width:20px;height:20px;
+  background:white;border-radius:50%;
+  box-shadow:0 2px 6px rgba(0,0,0,0.25);
+  transition:transform .2s;
+}
+.toggle-track.on .toggle-thumb{transform:translateX(18px)}
+
+/* ── PACE SELECTOR ─────────────────────────────────────────────────── */
+.pace-row{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
+.pace-opt{
+  flex:1;min-width:60px;
+  background:rgba(255,255,255,0.45);
+  border:1px solid rgba(255,255,255,0.7);
+  border-radius:var(--radius-lg);padding:12px 8px;
+  text-align:center;cursor:pointer;transition:all .18s ease;
+}
+.pace-opt:hover{background:var(--glass-hover)}
+.pace-opt.sel{background:var(--navy);border-color:var(--navy)}
+.pace-opt.sel .pace-num,.pace-opt.sel .pace-lbl{color:#fff}
+.pace-num{font-size:22px;font-weight:700;color:var(--text-primary);letter-spacing:-0.02em}
+.pace-lbl{font-size:11px;color:var(--text-tertiary);margin-top:2px}
+
+/* ── BUTTONS ───────────────────────────────────────────────────────── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 24px;border-radius:var(--radius-pill);
+  font-size:15px;font-weight:600;cursor:pointer;border:none;
+  transition:all .2s ease;letter-spacing:-0.01em;
+}
+.btn-primary{
+  background:var(--navy);color:#fff;
+  box-shadow:0 4px 16px rgba(13,43,94,0.35);
+}
+.btn-primary:hover{background:#1A3D7A;box-shadow:0 6px 20px rgba(13,43,94,0.45);transform:translateY(-1px)}
+.btn-glass{
+  background:var(--glass);color:var(--text-primary);
+  backdrop-filter:var(--blur-sm);-webkit-backdrop-filter:var(--blur-sm);
+  border:1px solid var(--glass-border);
+  box-shadow:0 2px 8px rgba(0,0,0,0.08);
+}
+.btn-glass:hover{background:var(--glass-hover);transform:translateY(-1px)}
+.btn-full{width:100%;padding:14px}
+.btn-sm{padding:8px 16px;font-size:13px}
+
+/* ── EXPERIENCE TABS ───────────────────────────────────────────────── */
+.exp-bar{
+  display:flex;gap:4px;
+  background:rgba(0,0,0,0.06);
+  border-radius:var(--radius-pill);
+  padding:4px;
+  margin-bottom:1.5rem;
+  width:fit-content;
+}
+.exp-tab{
+  padding:7px 18px;border-radius:var(--radius-pill);
+  font-size:13px;font-weight:500;color:var(--text-secondary);
+  cursor:pointer;border:none;background:transparent;transition:all .2s ease;
+}
+.exp-tab.active{
+  background:white;color:var(--text-primary);
+  box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* ── WEEK PLAN CARD ────────────────────────────────────────────────── */
+.plan-section{margin-bottom:2rem}
+.plan-section-head{
+  display:flex;align-items:center;gap:10px;margin-bottom:12px;
+  padding:14px 18px;
+  background:var(--glass-strong);
+  backdrop-filter:var(--blur-sm);-webkit-backdrop-filter:var(--blur-sm);
+  border:1px solid var(--glass-border);
+  border-radius:var(--radius-lg);
+}
+.plan-icon{font-size:28px}
+.plan-name{font-size:16px;font-weight:700;color:var(--text-primary);letter-spacing:-0.01em}
+.plan-tier{font-size:12px;margin-top:2px}
+.week-card{
+  background:rgba(255,255,255,0.48);
+  backdrop-filter:var(--blur-sm);-webkit-backdrop-filter:var(--blur-sm);
+  border:1px solid rgba(255,255,255,0.72);
+  border-radius:var(--radius-lg);
+  margin-bottom:8px;overflow:hidden;
+  box-shadow:0 2px 10px rgba(0,0,0,0.06);
+}
+.week-head{
+  display:flex;align-items:center;gap:10px;
+  padding:13px 16px;cursor:pointer;
+}
+.week-num{
+  width:30px;height:30px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;color:#fff;
+  background:var(--navy);flex-shrink:0;
+}
+.week-title-text{font-size:14px;font-weight:600;color:var(--text-primary);flex:1}
+.week-meta{font-size:11px;color:var(--text-tertiary)}
+.week-chev{font-size:16px;color:var(--text-tertiary);transition:transform .2s}
+.week-chev.open{transform:rotate(90deg)}
+.week-body{display:none;padding:0 16px 14px;border-top:1px solid rgba(255,255,255,0.6)}
+.week-body.open{display:block;padding-top:12px}
+.act-row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(0,0,0,0.05)}
+.act-row:last-child{border-bottom:none}
+.act-cb{
+  width:22px;height:22px;border-radius:50%;
+  border:1.5px solid rgba(0,0,0,0.2);
+  flex-shrink:0;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  margin-top:1px;transition:all .2s;background:rgba(255,255,255,0.6);
+}
+.act-cb.done{background:#34C759;border-color:#34C759}
+.act-cb.done::after{content:'✓';color:#fff;font-size:11px;font-weight:700}
+.act-text{font-size:13px;color:var(--text-primary);line-height:1.6;flex:1}
+.act-pill{
+  font-size:11px;font-weight:500;padding:3px 9px;border-radius:var(--radius-pill);
+  white-space:nowrap;flex-shrink:0;align-self:flex-start;
+  background:rgba(0,0,0,0.06);color:var(--text-secondary);
+}
+.scripture-panel{
+  margin-top:12px;padding:12px 14px;
+  background:rgba(201,153,58,0.1);
+  border:1px solid rgba(201,153,58,0.3);
+  border-radius:var(--radius-md);
+}
+.scripture-label{font-size:10px;font-weight:700;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.scripture-body{font-size:12px;color:#7A5C00;font-style:italic;line-height:1.65}
+
+/* ── RADAR / CHART ─────────────────────────────────────────────────── */
+.chart-panel{
+  background:var(--glass-strong);
+  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border:1px solid var(--glass-border);
+  border-radius:var(--radius-xl);padding:1.5rem;
+  box-shadow:var(--shadow);margin-bottom:1.5rem;
+}
+
+/* ── PROGRESS BARS ─────────────────────────────────────────────────── */
+.prog-row{display:grid;grid-template-columns:120px 1fr 40px;gap:10px;align-items:center;margin-bottom:10px}
+.prog-lbl{font-size:13px;font-weight:500;color:var(--text-primary)}
+.prog-track{height:6px;background:rgba(0,0,0,0.08);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width .6s ease-out}
+.prog-pct{font-size:12px;color:var(--text-tertiary);text-align:right}
+
+/* ── LIBRARY GRID ──────────────────────────────────────────────────── */
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.lib-card{
+  background:var(--glass);
+  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border:1px solid var(--glass-border);
+  border-radius:var(--radius-xl);
+  overflow:hidden;cursor:pointer;
+  box-shadow:var(--shadow);transition:all .25s ease;
+}
+.lib-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-float);background:var(--glass-hover)}
+.lib-head-band{padding:18px 16px 14px}
+.lib-card-icon{font-size:32px;margin-bottom:8px}
+.lib-card-name{font-size:15px;font-weight:700;color:var(--text-primary);letter-spacing:-0.01em;margin-bottom:2px}
+.lib-card-nick{font-size:12px;font-weight:500;padding:3px 10px;border-radius:var(--radius-pill);display:inline-block;margin-bottom:6px}
+.lib-card-score{font-size:13px;color:var(--text-secondary)}
+.lib-body-panel{display:none;padding:14px 16px;border-top:1px solid rgba(255,255,255,0.6)}
+.lib-body-panel.open{display:block}
+.lib-body-text{font-size:13px;color:var(--text-secondary);line-height:1.65;margin-bottom:10px}
+.lib-section-label{font-size:10px;font-weight:700;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;margin-top:10px}
+.lib-section-val{font-size:12px;color:var(--text-secondary);line-height:1.6}
+
+/* ── API KEY PANEL ─────────────────────────────────────────────────── */
+.api-panel{
+  background:rgba(255,255,255,0.55);
+  border:1px solid rgba(201,153,58,0.4);
+  border-radius:var(--radius-lg);padding:14px;margin-bottom:1rem;
+}
+input[type=password],input[type=text],input[type=number],textarea,select{
+  width:100%;padding:10px 14px;
+  background:rgba(255,255,255,0.7);
+  border:1px solid rgba(0,0,0,0.12);
+  border-radius:var(--radius-md);
+  font-size:14px;color:var(--text-primary);
+  font-family:inherit;outline:none;transition:border-color .15s;
+}
+input:focus,textarea:focus,select:focus{border-color:rgba(13,43,94,0.5)}
+.field{margin-bottom:1rem}
+.field-label{font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:5px;display:block}
+
+/* ── LOADING DOTS ──────────────────────────────────────────────────── */
+.loading-row{display:flex;align-items:center;gap:8px;padding:1rem;font-size:13px;color:var(--text-tertiary)}
+.dot{width:6px;height:6px;background:var(--gold);border-radius:50%;animation:pulse .8s infinite}
+.dot:nth-child(2){animation-delay:.15s}.dot:nth-child(3){animation-delay:.3s}
+@keyframes pulse{0%,80%,100%{opacity:.2}40%{opacity:1}}
+
+/* ── AI OUTPUT ─────────────────────────────────────────────────────── */
+#ai-out{
+  font-size:14px;line-height:1.8;white-space:pre-wrap;
+  color:var(--text-primary);margin-top:1rem;
+}
+
+/* ── FORM GRID ─────────────────────────────────────────────────────── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){
+  .form-grid{grid-template-columns:1fr}
+  .lib-grid{grid-template-columns:1fr}
+  .nav-brand{display:none}
+  .nav-tab{padding:7px 12px;font-size:12px}
+  .pace-opt{min-width:50px}
+}
+
+/* ── SECTION GAP ───────────────────────────────────────────────────── */
+.gap{margin-bottom:1rem}
+.gap-lg{margin-bottom:1.5rem}
+
+/* ── HERO PROFILE CARD ─────────────────────────────────────────────── */
+.hero-card{
+  background:linear-gradient(135deg,rgba(255,255,255,0.75) 0%,rgba(255,255,255,0.55) 100%);
+  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border:1px solid var(--glass-border);
+  border-radius:var(--radius-xl);
+  box-shadow:var(--shadow-float);
+  padding:2rem;margin-bottom:1.5rem;
+  position:relative;overflow:hidden;
+}
+.hero-card::before{
+  content:'';position:absolute;top:-60px;right:-60px;
+  width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(201,153,58,0.18),transparent 70%);
+  pointer-events:none;
+}
+.hero-greeting{font-size:13px;font-weight:600;color:var(--text-tertiary);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+.hero-name{font-size:30px;font-weight:800;color:var(--text-primary);letter-spacing:-0.03em;margin-bottom:4px}
+.hero-sub{font-size:14px;color:var(--text-secondary);line-height:1.5}
+
+/* ── INTEL SELECT GRID ─────────────────────────────────────────────── */
+.intel-select-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:1rem}
+.isg-card{
+  background:rgba(255,255,255,0.5);
+  border:1px solid rgba(255,255,255,0.72);
+  border-radius:var(--radius-lg);padding:12px;
+  cursor:pointer;transition:all .18s ease;text-align:center;
+}
+.isg-card:hover{background:rgba(255,255,255,0.75)}
+.isg-card.sel{border-width:1.5px;background:rgba(255,255,255,0.8)}
+.isg-icon{font-size:20px;margin-bottom:4px}
+.isg-name{font-size:11px;font-weight:600;color:var(--text-primary)}
+.isg-score{font-size:12px;color:var(--text-tertiary);margin-top:2px}
+</style>
+</head>
+<body>
+<div class="orb-mid"></div>
+
+<!-- NAV -->
+<div class="nav-bar">
+  <div class="nav-pill">
+    <div class="nav-brand">Human Intelligences</div>
+    <button class="nav-tab active" onclick="goPage('profile')">Profile</button>
+    <button class="nav-tab" onclick="goPage('plan')">My Plan</button>
+    <button class="nav-tab" onclick="goPage('dashboard')">Dashboard</button>
+    <button class="nav-tab" onclick="goPage('library')">Library</button>
+  </div>
+</div>
+
+<!-- ══════════ PROFILE ══════════ -->
+<div class="page active" id="pg-profile">
+
+  <div class="hero-card">
+    <div class="hero-greeting">Welcome</div>
+    <div class="hero-name" id="hero-name-display">Set up your profile</div>
+    <div class="hero-sub" id="hero-sub-display">Tell us about yourself so your plan is truly yours.</div>
+  </div>
+
+  <div class="glass-card-flat gap-lg">
+    <div class="form-grid">
+      <div class="field">
+        <label class="field-label">Your name</label>
+        <input type="text" id="p-name" placeholder="e.g. John Kamau" oninput="liveProfile()">
+      </div>
+      <div class="field">
+        <label class="field-label">Your life context</label>
+        <input type="text" id="p-context" placeholder="Student, pastor, professional…" oninput="liveProfile()">
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Your goal for this plan</label>
+      <input type="text" id="p-goal" placeholder="e.g. Strengthen my leadership and self-awareness" oninput="liveProfile()">
+    </div>
+
+    <label class="field-label">Weeks per intelligence</label>
+    <div class="pace-row" id="pace-row">
+      <div class="pace-opt sel" onclick="setPace(1)"><div class="pace-num">1</div><div class="pace-lbl">week</div></div>
+      <div class="pace-opt" onclick="setPace(2)"><div class="pace-num">2</div><div class="pace-lbl">weeks</div></div>
+      <div class="pace-opt" onclick="setPace(3)"><div class="pace-num">3</div><div class="pace-lbl">weeks</div></div>
+      <div class="pace-opt" onclick="setPace(4)"><div class="pace-num">4</div><div class="pace-lbl">weeks</div></div>
+    </div>
+
+    <div class="toggle-row" onclick="toggleFaith()" style="cursor:pointer">
+      <span class="toggle-label">✝️ &nbsp;Include scripture &amp; faith integration</span>
+      <div class="toggle-track on" id="faith-toggle"><div class="toggle-thumb"></div></div>
+    </div>
+  </div>
+
+  <div class="glass-card-flat gap-lg">
+    <div style="font-size:15px;font-weight:700;color:var(--text-primary);margin-bottom:4px">Rate your intelligences</div>
+    <div style="font-size:13px;color:var(--text-secondary);margin-bottom:1.2rem">1 = rarely notice this in me &nbsp;·&nbsp; 5 = very strong in me</div>
+    <div id="sliders"></div>
+  </div>
+
+  <button class="btn btn-primary btn-full" onclick="goPage('plan');initPlan()">
+    Generate my personalised plan &nbsp;→
+  </button>
+</div>
+
+<!-- ══════════ PLAN ══════════ -->
+<div class="page" id="pg-plan">
+
+  <div class="section-header">
+    <div class="section-eyebrow">Development plan</div>
+    <div class="section-title" id="plan-title">Your plan</div>
+    <div class="section-sub" id="plan-sub"></div>
+  </div>
+
+  <div class="exp-bar">
+    <button class="exp-tab active" onclick="setExp('rich')">⊞ &nbsp;Rich</button>
+    <button class="exp-tab" onclick="setExp('ai')">✦ &nbsp;AI‑generated</button>
+    <button class="exp-tab" onclick="setExp('simple')">≡ &nbsp;Simple</button>
+  </div>
+
+  <div id="api-section" style="display:none">
+    <div class="api-panel">
+      <div style="font-size:13px;font-weight:700;color:var(--text-primary);margin-bottom:8px">Anthropic API key</div>
+      <div style="display:flex;gap:8px">
+        <input type="password" id="api-key" placeholder="sk-ant-…" style="font-family:monospace;flex:1" oninput="sessionStorage.setItem('hiq_k',this.value)">
+        <button class="btn btn-glass btn-sm" onclick="toggleKey()">Show</button>
+      </div>
+      <div style="font-size:11px;color:var(--text-tertiary);margin-top:6px">Session only — not stored anywhere. Get yours at console.anthropic.com</div>
+    </div>
+  </div>
+
+  <div class="glass-card-flat gap-lg" id="intel-selector-wrap">
+    <div style="font-size:14px;font-weight:700;color:var(--text-primary);margin-bottom:10px">Choose intelligences to plan</div>
+    <div class="intel-select-grid" id="isg"></div>
+    <button class="btn btn-primary btn-sm" onclick="renderPlan()" style="margin-top:6px">Generate selected plans</button>
+  </div>
+
+  <div id="plan-out"></div>
+</div>
+
+<!-- ══════════ DASHBOARD ══════════ -->
+<div class="page" id="pg-dashboard">
+
+  <div class="section-header">
+    <div class="section-eyebrow">Progress</div>
+    <div class="section-title" id="dash-title">Your dashboard</div>
+  </div>
+
+  <div class="metrics-row" id="dash-metrics"></div>
+
+  <div class="chart-panel">
+    <div style="font-size:14px;font-weight:700;color:var(--text-primary);margin-bottom:1rem">Intelligence profile</div>
+    <canvas id="radar" height="260" role="img" aria-label="Radar chart of intelligence scores"></canvas>
+  </div>
+
+  <div class="glass-card-flat">
+    <div style="font-size:14px;font-weight:700;color:var(--text-primary);margin-bottom:1rem">Activity completion</div>
+    <div id="dash-bars"></div>
+  </div>
+</div>
+
+<!-- ══════════ LIBRARY ══════════ -->
+<div class="page" id="pg-library">
+
+  <div class="section-header">
+    <div class="section-eyebrow">Reference</div>
+    <div class="section-title">Intelligence library</div>
+    <div class="section-sub">Tap any card to expand. Jump straight to a plan from inside any card.</div>
+  </div>
+
+  <div class="lib-grid" id="lib-grid"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const IQS=[
+  {code:'IQ',name:'Cognitive',nick:'"Think Smart"',icon:'🧠',
+   col:'#A32D2D',bg:'rgba(163,45,45,0.1)',tc:'#791F1F',
+   desc:'Logic, abstract reasoning, memory, and mathematical capability. Traditional academic intelligence.',
+   strengths:'Analytical thinking, pattern recognition, complex problem solving, quick learning.',
+   tip:'Lectures, problem sets, analytical essays, debates, case studies.',
+   careers:'Engineer, scientist, analyst, doctor, lawyer, programmer.',
+   scripture:'Proverbs 4:7 — "Wisdom is supreme; therefore get wisdom."',
+   daily:['Study one new concept for 10 minutes','Solve a brain teaser or logic puzzle','Analyse a decision you made — write the reasoning'],
+   weekly:'Read one article that challenges your thinking. Write a one-page response: what did you learn, what do you disagree with, and why?'},
+  {code:'EQ',name:'Emotional',nick:'"Feel Smart"',icon:'❤️',
+   col:'#0F6E56',bg:'rgba(15,110,86,0.1)',tc:'#085041',
+   desc:'Recognising, understanding, and managing your own emotions and those of others.',
+   strengths:'Empathy, self-regulation, social awareness, relationship management.',
+   tip:'Reflective journaling, group discussions with feeling check-ins, peer mentoring.',
+   careers:'Counsellor, pastor, therapist, HR professional, teacher, nurse.',
+   scripture:'James 1:19 — "Be quick to listen, slow to speak and slow to become angry."',
+   daily:['Name 3 emotions you felt today and their cause','Practice one act of intentional listening','Journal: how did I make someone feel today?'],
+   weekly:'Have one deep conversation with someone whose perspective differs greatly from yours. What did you learn about them — and yourself?'},
+  {code:'SQ',name:'Spiritual',nick:'"Meaning Smart"',icon:'✨',
+   col:'#534AB7',bg:'rgba(83,74,183,0.1)',tc:'#3C3489',
+   desc:'Finding meaning and purpose; aligning actions with values and God\'s word. The soul\'s compass.',
+   strengths:'Deep reflection, purpose clarity, values alignment, spiritual discernment.',
+   tip:'Scripture reflection, purpose-mapping, values-clarification, prayer journaling.',
+   careers:'Pastor, theologian, philosopher, counsellor, life coach.',
+   scripture:'Proverbs 19:21 — "Many are the plans in a person\'s heart, but it is the Lord\'s purpose that prevails."',
+   daily:['10 minutes of silent reflection or prayer','Write one sentence about your purpose today','Read one verse — how does it shape your actions?'],
+   weekly:'Write your personal purpose statement — one paragraph. Review it against your actual week. Where were you aligned? Where did you drift?'},
+  {code:'AQ',name:'Adversity',nick:'"Resilience Smart"',icon:'💪',
+   col:'#BA7517',bg:'rgba(186,117,23,0.1)',tc:'#633806',
+   desc:'Bouncing back from setbacks. The muscle that makes every other intelligence battle-tested.',
+   strengths:'Resilience, perseverance, reframing challenges, maintaining hope under pressure.',
+   tip:'Case studies of resilience, obstacle-reframing exercises, personal testimony sharing.',
+   careers:'Entrepreneur, emergency responder, athlete, crisis counsellor.',
+   scripture:'Romans 5:3–4 — "Suffering produces perseverance; perseverance, character; character, hope."',
+   daily:['Name one difficulty today — what is it teaching you?','Practice a 2-minute breathing reset when stressed','Recall a past adversity you overcame — what made the difference?'],
+   weekly:'Interview someone who has overcome a significant setback. Write 3 things their experience teaches you about resilience.'},
+  {code:'CQ',name:'Cultural',nick:'"World Smart"',icon:'🌍',
+   col:'#993C1D',bg:'rgba(153,60,29,0.1)',tc:'#712B13',
+   desc:'Adapting effectively across cultures. The bridge between people of different backgrounds.',
+   strengths:'Cultural awareness, communication adaptability, cross-cultural empathy.',
+   tip:'Cross-cultural conversations, diverse reading, travel or simulation exercises.',
+   careers:'Diplomat, missionary, translator, NGO worker, global business.',
+   scripture:'Revelation 7:9 — "A great multitude from every nation, tribe, people and language."',
+   daily:['Learn one word in another language','Read a news story from a country you know little about','Notice one assumption you hold about another culture'],
+   weekly:'Share a meal or experience with someone from a different background. What surprised you most?'},
+  {code:'DQ',name:'Digital',nick:'"Tech Smart"',icon:'💻',
+   col:'#185FA5',bg:'rgba(24,95,165,0.1)',tc:'#0C447C',
+   desc:'Mastering technology safely and ethically — the 21st-century survival skill.',
+   strengths:'Digital literacy, online safety, AI navigation, cybersecurity awareness.',
+   tip:'Digital citizenship case studies, AI tool labs, cybersecurity scenarios.',
+   careers:'Developer, digital marketer, cybersecurity analyst, content creator, IT consultant.',
+   scripture:'Daniel 1:4 — "Young men showing aptitude for every kind of learning, well informed, quick to understand."',
+   daily:['Learn one new feature of a tool you already use','Check your digital footprint — google yourself','Spend 5 minutes on AI or technology news'],
+   weekly:'Pick one digital skill to develop. Follow one free tutorial and document what you learned.'},
+  {code:'FQ',name:'Financial',nick:'"Money Smart"',icon:'💰',
+   col:'#3B6D11',bg:'rgba(59,109,17,0.1)',tc:'#27500A',
+   desc:'Understanding how money works — budgeting, investing, and making sound financial decisions.',
+   strengths:'Budgeting, financial planning, investment literacy, stewardship mindset.',
+   tip:'Budgeting simulations, investment role-plays, biblical stewardship studies.',
+   careers:'Financial advisor, accountant, entrepreneur, banker, property investor.',
+   scripture:'Luke 16:10 — "Whoever can be trusted with very little can also be trusted with much."',
+   daily:['Track every expense today','Read one article about personal finance','Ask: was this purchase a need, want, or waste?'],
+   weekly:'Review your monthly income vs expenses. Identify one area of financial leakage and create a specific plan to address it.'},
+  {code:'XQ',name:'Execution',nick:'"Results Smart"',icon:'🎯',
+   col:'#993556',bg:'rgba(153,53,86,0.1)',tc:'#72243E',
+   desc:'Translating vision into concrete results. The intelligence that makes everything else real.',
+   strengths:'Planning, time management, delegation, systems thinking, follow-through.',
+   tip:'Project-based learning, sprint planning, accountability partners, time-blocking.',
+   careers:'Operations manager, project manager, entrepreneur, executive.',
+   scripture:'Nehemiah 2:18 — "Let us start rebuilding. So they began this good work."',
+   daily:['Write your 3 most important tasks before starting the day','Do the hardest task first','End the day: what did I complete vs plan?'],
+   weekly:'Choose one stuck goal. Break it into 5 specific actions with deadlines. Complete at least 3 this week.'},
+  {code:'PQ',name:'Political/Social',nick:'"Influence Smart"',icon:'🤝',
+   col:'#085041',bg:'rgba(8,80,65,0.1)',tc:'#04342C',
+   desc:'Reading power dynamics and building alliances. The intelligence of influence.',
+   strengths:'Alliance building, stakeholder navigation, timing, reading rooms, influence.',
+   tip:'Stakeholder mapping, negotiation scenarios, leadership case studies, networking.',
+   careers:'Politician, executive, lawyer, pastor, diplomat, community organiser.',
+   scripture:'Nehemiah 2:7–8 — "The king granted my requests, for the gracious hand of my God was on me."',
+   daily:['Identify one key relationship to invest in today','Practice one act of genuine appreciation','Notice the power dynamics in a meeting or conversation'],
+   weekly:'Map your influence network. Identify 3 relationships to strengthen this month and take one concrete action for each.'},
+];
+
+const THEMES=[
+  ['Foundation — sharpen your base','Application — use it in real life','Depth — go further','Mastery — teach it'],
+  ['Awareness — see yourself clearly','Regulation — manage responses','Empathy — understand others','Integration — lead with it'],
+  ['Purpose — why you exist','Values — what guides you','Alignment — live your beliefs','Legacy — what you leave'],
+  ['Awareness — know your patterns','Reframing — change the story','Endurance — build the muscle','Recovery — bounce back'],
+  ['Curiosity — explore difference','Listening — understand others','Adapting — flex your style','Connecting — build bridges'],
+  ['Literacy — understand the tools','Safety — protect yourself','Creation — make with tech','Strategy — use it wisely'],
+  ['Honesty — see your money clearly','Structure — build a system','Growth — invest wisely','Stewardship — give and save'],
+  ['Clarity — define what matters','Systems — build your workflow','Momentum — sustain action','Mastery — finish strong'],
+  ['Awareness — read the room','Relationships — build network','Influence — earn trust','Navigation — get things done'],
+];
+
+let P={name:'',goal:'',context:'',scores:{},pace:1,faith:true};
+let completed={};
+let selIntel=new Set();
+let exp='rich';
+let rchart=null;
+
+function loadData(){
+  try{const d=localStorage.getItem('hiq2');if(d)P={...P,...JSON.parse(d)};}catch(e){}
+  try{const d=localStorage.getItem('hiq2_c');if(d)completed=JSON.parse(d);}catch(e){}
+  IQS.forEach(q=>{if(!P.scores[q.code])P.scores[q.code]=3;});
+}
+function save(){localStorage.setItem('hiq2',JSON.stringify(P));}
+function saveC(){localStorage.setItem('hiq2_c',JSON.stringify(completed));}
+
+function liveProfile(){
+  P.name=document.getElementById('p-name').value;
+  P.goal=document.getElementById('p-goal').value;
+  P.context=document.getElementById('p-context').value;
+  document.getElementById('hero-name-display').textContent=P.name||'Set up your profile';
+  document.getElementById('hero-sub-display').textContent=P.goal||'Tell us about yourself so your plan is truly yours.';
+  save();
+}
+function setPace(n){
+  P.pace=n;
+  document.querySelectorAll('.pace-opt').forEach((el,i)=>el.classList.toggle('sel',i===n-1));
+  save();
+}
+function toggleFaith(){
+  P.faith=!P.faith;
+  document.getElementById('faith-toggle').classList.toggle('on',P.faith);
+  save();
+}
+function toggleKey(){
+  const i=document.getElementById('api-key');
+  i.type=i.type==='password'?'text':'password';
+}
+
+function renderProfile(){
+  document.getElementById('p-name').value=P.name;
+  document.getElementById('p-goal').value=P.goal;
+  document.getElementById('p-context').value=P.context;
+  document.getElementById('hero-name-display').textContent=P.name||'Set up your profile';
+  document.getElementById('hero-sub-display').textContent=P.goal||'Tell us about yourself so your plan is truly yours.';
+  document.getElementById('faith-toggle').classList.toggle('on',P.faith);
+  document.querySelectorAll('.pace-opt').forEach((el,i)=>el.classList.toggle('sel',i===P.pace-1));
+
+  document.getElementById('sliders').innerHTML=IQS.map(q=>`
+    <div class="score-row">
+      <div class="score-name">${q.icon} <span>${q.code}</span></div>
+      <input type="range" min="1" max="5" step="1" value="${P.scores[q.code]||3}"
+        oninput="P.scores['${q.code}']=+this.value;document.getElementById('sv${q.code}').textContent=this.value;save()">
+      <div class="score-val" id="sv${q.code}">${P.scores[q.code]||3}</div>
+    </div>`).join('');
+}
+
+function setExp(e){
+  exp=e;
+  document.querySelectorAll('.exp-tab').forEach((t,i)=>t.classList.toggle('active',['rich','ai','simple'][i]===e));
+  document.getElementById('api-section').style.display=e==='ai'?'block':'none';
+  if(e==='ai'){const k=sessionStorage.getItem('hiq_k');if(k)document.getElementById('api-key').value=k;}
+  renderPlan();
+}
+
+function initPlan(){
+  const n=P.name||'Your';
+  document.getElementById('plan-title').textContent=n+'\u2019s development plan';
+  document.getElementById('plan-sub').textContent=
+    `${P.pace} week${P.pace>1?'s':''} per intelligence \u00b7 ${P.faith?'Faith integration on':'No faith track'} \u00b7 ${exp} mode`;
+  if(selIntel.size===0) IQS.forEach(q=>selIntel.add(q.code));
+  renderISG();
+  renderPlan();
+}
+
+function renderISG(){
+  document.getElementById('isg').innerHTML=IQS.map(q=>`
+    <div class="isg-card${selIntel.has(q.code)?' sel':''}"
+         style="${selIntel.has(q.code)?`border-color:${q.col};`:''}"
+         onclick="toggleSel('${q.code}')">
+      <div class="isg-icon">${q.icon}</div>
+      <div class="isg-name">${q.code}</div>
+      <div class="isg-score">${P.scores[q.code]||3}/5</div>
+    </div>`).join('');
+}
+
+function toggleSel(c){
+  selIntel.has(c)?selIntel.delete(c):selIntel.add(c);
+  renderISG();
+}
+
+function getTheme(q,w){
+  const idx=IQS.indexOf(q);
+  const t=THEMES[idx]||THEMES[0];
+  return t[(w-1)%t.length];
+}
+
+function getActs(q,w){
+  const acts=[];
+  q.daily.forEach(d=>acts.push({t:d,type:'Daily habit'}));
+  acts.push({t:q.weekly+(w===P.pace?' Reflect: what has changed in you?':''),type:'Weekly project'});
+  if(w>1) acts.push({t:'Review last week: what did you complete? What did you skip? What will you adjust?',type:'Reflection'});
+  return acts;
+}
+
+function renderPlan(){
+  if(exp==='ai'){renderAI();return;}
+  const toShow=IQS.filter(q=>selIntel.has(q.code));
+  if(!toShow.length){
+    document.getElementById('plan-out').innerHTML='<div style="font-size:13px;color:var(--text-tertiary);padding:1rem">Select at least one intelligence above.</div>';
+    return;
+  }
+  const html=toShow.map(q=>{
+    const score=P.scores[q.code]||3;
+    const tier=score>=4?{l:'Strength — build on it',c:'#34C759'}:score>=3?{l:'Developing — stay consistent',c:'#FF9F0A'}:{l:'Growth area — focused effort needed',c:'#FF453A'};
+    let weeks='';
+    for(let w=1;w<=P.pace;w++){
+      const key=`${q.code}_w${w}`;
+      const acts=getActs(q,w);
+      const done=acts.filter((_,i)=>completed[`${key}_${i}`]).length;
+      const pct=Math.round((done/acts.length)*100);
+      weeks+=`<div class="week-card">
+        <div class="week-head" onclick="toggleW('wb-${key}','wc-${key}')">
+          <div class="week-num" style="background:${q.col}">${w}</div>
+          <div style="flex:1">
+            <div class="week-title-text">Week ${w} — ${getTheme(q,w)}</div>
+            <div class="week-meta">${done}/${acts.length} done &nbsp;·&nbsp; ${pct}%</div>
+          </div>
+          <div class="week-chev${w===1?' open':''}" id="wc-${key}">›</div>
+        </div>
+        <div class="week-body${w===1?' open':''}" id="wb-${key}">
+          ${acts.map((a,i)=>`
+            <div class="act-row">
+              <div class="act-cb${completed[key+'_'+i]?' done':''}"
+                onclick="toggleAct('${key}',${i})"
+                role="checkbox" aria-checked="${completed[key+'_'+i]?'true':'false'}"
+                aria-label="Mark complete"></div>
+              <div class="act-text">${exp==='simple'?a.t:`${a.t}`}</div>
+              <span class="act-pill">${a.type}</span>
+            </div>`).join('')}
+          ${P.faith?`<div class="scripture-panel"><div class="scripture-label">Scripture</div><div class="scripture-body">${q.scripture}</div></div>`:''}
+        </div>
+      </div>`;
+    }
+    return `<div class="plan-section">
+      <div class="plan-section-head">
+        <div class="plan-icon">${q.icon}</div>
+        <div style="flex:1">
+          <div class="plan-name">${q.name} intelligence</div>
+          <div class="plan-tier" style="color:${tier.c}">${tier.l} &nbsp;·&nbsp; ${score}/5</div>
+        </div>
+      </div>
+      ${weeks}
+    </div>`;
+  }).join('');
+  document.getElementById('plan-out').innerHTML=html;
+}
+
+async function renderAI(){
+  const out=document.getElementById('plan-out');
+  const k=sessionStorage.getItem('hiq_k')||document.getElementById('api-key').value;
+  if(!k){
+    out.innerHTML='<div style="font-size:13px;color:var(--text-tertiary);padding:1rem">Enter your API key above to generate an AI plan.</div>';
+    return;
+  }
+  const toShow=IQS.filter(q=>selIntel.has(q.code));
+  if(!toShow.length) return;
+  const scores=toShow.map(q=>`${q.name}=${P.scores[q.code]}`).join(', ');
+  const prompt=`You are an expert in Howard Gardner's multiple intelligences and human development. Generate a warm, practical ${P.pace}-week personalised development plan.
+
+Person: ${P.name||'the user'}
+Goal: ${P.goal||'personal growth'}
+Context: ${P.context||'general adult learner'}
+Intelligence scores (1–5): ${scores}
+Faith integration: ${P.faith?'YES — weave in scripture and biblical reflection naturally':'NO — keep secular'}
+
+For each intelligence, provide:
+1. A 2-sentence personalised insight (reference their score and context)
+2. ${P.pace} weeks of activities, each with: 2 daily habits (5–15 min), 1 weekly project
+3. ${P.faith?'One scripture reference with a 1-sentence reflection per week':''}
+
+Format with clear headers. Be direct, warm, and practical.`;
+
+  out.innerHTML=`<div class="loading-row"><div class="dot"></div><div class="dot"></div><div class="dot"></div><span>Claude is writing your plan…</span></div><div id="ai-out"></div>`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:2000,stream:true,messages:[{role:'user',content:prompt}]})
+    });
+    document.querySelector('.loading-row').style.display='none';
+    const el=document.getElementById('ai-out');
+    const reader=res.body.getReader();const dec=new TextDecoder();let buf='';
+    while(true){
+      const{done,value}=await reader.read();if(done)break;
+      buf+=dec.decode(value,{stream:true});
+      const lines=buf.split('\n');buf=lines.pop();
+      for(const l of lines){
+        if(!l.startsWith('data:'))continue;
+        const d=l.slice(5).trim();if(d==='[DONE]')break;
+        try{const j=JSON.parse(d);if(j.type==='content_block_delta'&&j.delta?.text)el.textContent+=j.delta.text;}catch(e){}
+      }
+    }
+  }catch(e){out.innerHTML=`<div style="font-size:13px;color:#FF453A;padding:1rem">Error: ${e.message}</div>`;}
+}
+
+function toggleW(bId,cId){
+  const b=document.getElementById(bId),c=document.getElementById(cId);
+  if(!b||!c)return;
+  const o=b.classList.toggle('open');c.classList.toggle('open',o);
+}
+
+function toggleAct(key,i){
+  const k=`${key}_${i}`;
+  completed[k]=!completed[k];
+  saveC();
+  renderPlan();
+  if(document.getElementById('pg-dashboard').classList.contains('active')) renderDash();
+}
+
+function renderDash(){
+  document.getElementById('dash-title').textContent=(P.name||'Your')+'\u2019s dashboard';
+  let total=0,done=0;
+  IQS.forEach(q=>{
+    for(let w=1;w<=P.pace;w++){
+      const acts=getActs(q,w);
+      total+=acts.length;
+      acts.forEach((_,i)=>{if(completed[`${q.code}_w${w}_${i}`])done++;});
+    }
+  });
+  const avg=Math.round(Object.values(P.scores).reduce((a,b)=>a+b,0)/IQS.length*10)/10;
+  document.getElementById('dash-metrics').innerHTML=`
+    <div class="metric-pill"><div class="metric-label">Activities done</div><div class="metric-val">${done}</div><div class="metric-sub">of ${total}</div></div>
+    <div class="metric-pill"><div class="metric-label">Progress</div><div class="metric-val">${total?Math.round(done/total*100):0}%</div><div class="metric-sub">overall</div></div>
+    <div class="metric-pill"><div class="metric-label">Avg score</div><div class="metric-val">${avg}</div><div class="metric-sub">out of 5</div></div>
+    <div class="metric-pill"><div class="metric-label">Pace</div><div class="metric-val">${P.pace}w</div><div class="metric-sub">per intel</div></div>`;
+
+  document.getElementById('dash-bars').innerHTML=IQS.map(q=>{
+    let qTotal=0,qDone=0;
+    for(let w=1;w<=P.pace;w++){
+      const acts=getActs(q,w);
+      qTotal+=acts.length;
+      acts.forEach((_,i)=>{if(completed[`${q.code}_w${w}_${i}`])qDone++;});
+    }
+    const p=qTotal?Math.round(qDone/qTotal*100):0;
+    return `<div class="prog-row">
+      <div class="prog-lbl">${q.icon} ${q.code}</div>
+      <div class="prog-track"><div class="prog-fill" style="width:${p}%;background:${q.col}"></div></div>
+      <div class="prog-pct">${p}%</div>
+    </div>`;
+  }).join('');
+
+  drawRadar();
+}
+
+function drawRadar(){
+  const c=document.getElementById('radar');
+  if(!c)return;
+  if(rchart)rchart.destroy();
+  const dark=matchMedia('(prefers-color-scheme:dark)').matches;
+  rchart=new Chart(c,{
+    type:'radar',
+    data:{
+      labels:IQS.map(q=>q.code),
+      datasets:[{
+        label:'Score',
+        data:IQS.map(q=>P.scores[q.code]||3),
+        backgroundColor:'rgba(201,153,58,0.15)',
+        borderColor:'#C9993A',borderWidth:2,
+        pointBackgroundColor:'#C9993A',
+        pointBorderColor:'rgba(255,255,255,0.9)',
+        pointBorderWidth:2,pointRadius:5,
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{r:{
+        min:0,max:5,ticks:{stepSize:1,backdropColor:'transparent',color:'rgba(0,0,0,0.35)',font:{size:10}},
+        grid:{color:'rgba(0,0,0,0.08)'},
+        pointLabels:{color:'rgba(0,0,0,0.65)',font:{size:11,weight:'600'}},
+      }}
+    }
+  });
+}
+
+function renderLib(){
+  document.getElementById('lib-grid').innerHTML=IQS.map((q,i)=>`
+    <div class="lib-card" onclick="toggleLib(${i})">
+      <div class="lib-head-band" style="background:${q.bg}">
+        <div class="lib-card-icon">${q.icon}</div>
+        <div class="lib-card-name" style="color:${q.tc}">${q.name} intelligence</div>
+        <span class="lib-card-nick" style="background:${q.col}20;color:${q.tc}">${q.nick}</span>
+        <div class="lib-card-score" style="color:${q.tc}">Your score: ${P.scores[q.code]||3}/5</div>
+      </div>
+      <div class="lib-body-panel" id="lb-${i}">
+        <div class="lib-body-text">${q.desc}</div>
+        <div class="lib-section-label">Strengths</div>
+        <div class="lib-section-val">${q.strengths}</div>
+        <div class="lib-section-label">Teaching strategies</div>
+        <div class="lib-section-val">${q.tip}</div>
+        <div class="lib-section-label">Careers</div>
+        <div class="lib-section-val">${q.careers}</div>
+        ${P.faith?`<div class="lib-section-label">Scripture</div><div class="lib-section-val" style="font-style:italic;color:#7A5C00">${q.scripture}</div>`:''}
+        <button class="btn btn-primary btn-full btn-sm" style="margin-top:14px"
+          onclick="event.stopPropagation();selIntel=new Set(['${q.code}']);goPage('plan');initPlan()">
+          Build a plan for this →
+        </button>
+      </div>
+    </div>`).join('');
+}
+
+function toggleLib(i){
+  const b=document.getElementById('lb-'+i);
+  b.classList.toggle('open');
+}
+
+function goPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach((t,i)=>t.classList.toggle('active',['profile','plan','dashboard','library'][i]===id));
+  document.getElementById('pg-'+id).classList.add('active');
+  if(id==='profile')renderProfile();
+  if(id==='dashboard')renderDash();
+  if(id==='library')renderLib();
+  if(id==='plan'){renderISG();renderPlan();}
+}
+
+loadData();
+renderProfile();
+renderLib();
+</script>
+</body>
+</html>
